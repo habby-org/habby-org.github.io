@@ -17,6 +17,20 @@
               "code": "*"
             },
             "comment": "Canonical GitHub Pages team invitation URL."
+          },
+          {
+            "/": "/share",
+            "?": {
+              "code": "*"
+            },
+            "comment": "The non-trailing event share URL before the GitHub Pages redirect."
+          },
+          {
+            "/": "/share/",
+            "?": {
+              "code": "*"
+            },
+            "comment": "Canonical GitHub Pages event share URL."
           }
         ]
       }
