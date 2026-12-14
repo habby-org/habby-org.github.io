@@ -90,13 +90,14 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf _site
-          mkdir -p _site/intro _site/invite _site/.well-known
+          mkdir -p _site/intro _site/invite _site/share _site/.well-known
           cp -R .app/composeApp/build/dist/wasmJs/productionExecutable/. _site/
           # Source maps are a third of the payload and only useful with the sources, which are not
           # published here.
           rm -f _site/*.js.map
           cp -R intro/. _site/intro/
           cp -R invite/. _site/invite/
+          cp -R share/. _site/share/
           cp .well-known/apple-app-site-association _site/.well-known/
           if [ -n "${ANDROID_APP_SIGNING_CERT_SHA256}" ] || [ -n "${ANDROID_DEBUG_SIGNING_CERT_SHA256}" ]; then
             jq \
@@ -118,6 +119,18 @@ jobs:
             printf '[]\n' > _site/.well-known/assetlinks.json
           fi
           cp .nojekyll robots.txt sitemap.xml favicon.png _site/
+          # Every path the apps claim as a Universal/App Link needs a page here as well. In-app
+          # browsers such as KakaoTalk's open an https link themselves rather than handing it to
+          # the OS, so a claimed path with no page answers them with GitHub's 404 — which is how
+          # /share/ shipped unpublished while /invite/ worked.
+          jq -r '.applinks.details[].components[]["/"]' .well-known/apple-app-site-association \
+            | sed 's:/*$::' | sort -u \
+            | while read -r claimed; do
+                if [ ! -f "_site${claimed}/index.html" ]; then
+                  echo "::error::${claimed}/ is claimed as an app link but has no page in _site."
+                  exit 1
+                fi
+              done
           echo "--- assembled site ---"
           du -sh _site
           ls -la _site

@@ -1,12 +1,13 @@
 # habby-org.github.io
 
-The habby website. Two things live here:
+The habby website. These things live here:
 
 | Path     | What it is                     | Where it comes from                        |
 |----------|--------------------------------|--------------------------------------------|
 | `/`      | **habby itself**, in a browser | built from `habby-org/app` by the workflow |
 | `/intro` | the landing page               | `intro/` in this repository                |
 | `/invite?code=…` | invitation fallback | verified App/Universal Link, or an OS-aware store redirect |
+| `/share?code=…` | event share fallback | verified App/Universal Link, or an OS-aware store redirect |
 
 The app is the front door. `/` is the Compose Multiplatform build of habby's `wasmJs` target — the
 same app as on Android and iOS, drawn onto a canvas — and it is *not* committed here: the deploy
@@ -65,6 +66,11 @@ the verified link and reaches the web page, `invite/index.html` offers an explic
 `habby://invite?code=<invite-code>` handoff and a separate platform-store link. The app handoff is
 also attempted automatically, but the page deliberately has no timed store redirect: iOS keeps the
 page visible while its open-app alert is shown, so that timer could race the accepted app launch.
+
+Event shares use `https://habby-org.github.io/share/?code=<share-code>` and work the same way,
+through `share/index.html` and `habby://share?code=<share-code>`. Both pages must be copied into
+`_site` by the deploy workflow; it fails the deploy if a path claimed in
+`apple-app-site-association` has no page, since in-app browsers would otherwise show a 404.
 
 `/.well-known/apple-app-site-association` is committed with the iOS app identifier. Android's
 `/.well-known/assetlinks.json` is generated at deployment time from the Play signing certificate
