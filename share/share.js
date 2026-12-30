@@ -14,7 +14,7 @@
 
   if (!code) {
     openApp.href = "/intro/";
-    openApp.textContent = "habby の紹介を見る";
+    openApp.textContent = "Habby の紹介を見る";
     message.textContent = "イベントのリンクを確認できませんでした。もう一度リンクを開いてください。";
     return;
   }
