@@ -1,0 +1,68 @@
+<!doctype html>
+<!--
+  The source of intro/assets/og-v5.jpg, the picture a shared link shows. Not published.
+  Take a screenshot of this page at 1200 x 630 with a device scale factor of 2 and save it as a
+  JPEG. home.png is the app's home screen at 390 x 844 with a scale factor of 3.
+-->
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <title>Habby</title>
+    <style>
+      @font-face {
+        font-family: "M PLUS Rounded 1c";
+        font-weight: 700;
+        src: url("../../intro/assets/fonts/m-plus-rounded-1c-700.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "M PLUS Rounded 1c";
+        font-weight: 800;
+        src: url("../../intro/assets/fonts/m-plus-rounded-1c-800.woff2") format("woff2");
+      }
+      * { box-sizing: border-box; margin: 0; }
+      body {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 12% 12%, rgb(122 201 67 / 20%), transparent 36%),
+          radial-gradient(circle at 88% 92%, rgb(0 179 166 / 14%), transparent 42%),
+          linear-gradient(145deg, #fbfcfd 0%, #f6f8fb 54%, #e9f5f4 100%);
+        color: #2e3440;
+        font-family: "M PLUS Rounded 1c", sans-serif;
+      }
+      .text { position: absolute; left: 84px; top: 50%; transform: translateY(-50%); }
+      .brand { display: flex; align-items: center; gap: 18px; font-size: 44px; font-weight: 800; }
+      .brand img {
+        width: 76px;
+        height: 76px;
+        border-radius: 22px;
+        box-shadow: 0 8px 22px rgb(46 52 64 / 10%);
+      }
+      h1 { margin-top: 34px; font-size: 82px; font-weight: 800; line-height: 1.22; letter-spacing: -0.04em; }
+      h1 span { color: #00b3a6; }
+      p { margin-top: 26px; color: #626b77; font-size: 27px; font-weight: 700; }
+      .phone {
+        position: absolute;
+        right: 92px;
+        top: 62px;
+        width: 372px;
+        padding: 10px;
+        transform: rotate(4deg);
+        border-radius: 50px;
+        background: #fff;
+        box-shadow: 0 0 0 1px #e8edf0, 0 26px 60px rgb(46 52 64 / 14%);
+      }
+      .phone img { display: block; width: 100%; padding-top: 14px; border-radius: 40px; background: #f7f9fc; }
+    </style>
+  </head>
+  <body>
+    <div class="text">
+      <div class="brand"><img src="../../intro/assets/habby-icon.png" alt="" />Habby</div>
+      <h1>趣味で、<br />ハッピーに、<br /><span>Habby。</span></h1>
+      <p>趣味でつながるチームアプリ</p>
+    </div>
+    <div class="phone"><img src="./home.png" alt="" /></div>
+  </body>
+</html>
