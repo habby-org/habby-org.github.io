@@ -1,51 +1,59 @@
 (() => {
-  const appStoreUrl = "https://apps.apple.com/jp/app/habby/id6790799084";
-  const playStoreUrl = "https://play.google.com/store/apps/details?id=dev.yjyoon.habby";
+  const appPackage = "dev.yjyoon.habby";
   const userAgent = navigator.userAgent || "";
   const message = document.querySelector("#message");
   const openApp = document.querySelector("#open-app");
   const fallback = document.querySelector("#fallback");
 
-  // Since iPadOS 13, Safari can identify itself as Macintosh. touch points distinguish an iPad
-  // from a Mac so an iPad without habby still reaches the App Store fallback.
+  // Since iPadOS 13, Safari can identify itself as Macintosh. Touch points distinguish an iPad
+  // from a Mac.
   const isIOS = /iPhone|iPad|iPod/i.test(userAgent)
     || (/Macintosh/i.test(userAgent) && navigator.maxTouchPoints > 1);
   const isAndroid = /Android/i.test(userAgent);
-
   const code = new URLSearchParams(window.location.search).get("code")?.trim();
 
-  // A verified App/Universal Link normally opens before this page loads. Some in-app browsers
-  // consume https links themselves, though, so reaching the page does not prove that habby is not
-  // installed. In that case this narrow custom scheme gives the installed app a second chance.
-  const destination = isIOS
-    ? appStoreUrl
-    : isAndroid
-      ? playStoreUrl
-      : null;
-
-  if (!destination || !code) {
+  if (!code) {
     openApp.href = "/intro/";
     openApp.textContent = "habby の紹介を見る";
-    message.textContent = "スマートフォンで開くと、habby アプリまたはストアをご利用いただけます。";
+    message.textContent = "招待リンクを確認できませんでした。もう一度リンクを開いてください。";
     return;
   }
 
-  const customSchemeUrl = `habby://invite?code=${encodeURIComponent(code)}`;
+  // The web app shows the same screen, for everyone who does not have the app.
+  const encodedCode = encodeURIComponent(code);
+  const webUrl = `${window.location.origin}/?invite=${encodedCode}`;
+
+  // With the app installed, iOS opens it without loading this page, so a browser that gets here
+  // has no app to hand the link to. Trying anyway would show an error to everyone without it. The
+  // exception is a browser inside another app, which may keep the link to itself: whether habby is
+  // installed cannot be told from there, so the reader is given both ways on.
+  const isInAppBrowser = !/Safari\//i.test(userAgent)
+    || /Line\/|KAKAOTALK|NAVER|FBAN|FBAV|Instagram/i.test(userAgent);
+  if (!isAndroid && !(isIOS && isInAppBrowser)) {
+    // Replaced rather than followed, so that going back does not return here and be sent on again.
+    window.location.replace(webUrl);
+    return;
+  }
+
+  // On Android the browser itself chooses: the app if it is installed, the web app if not.
   const appUrl = isAndroid
-    ? `intent://invite?code=${encodeURIComponent(code)}`
-      + `#Intent;scheme=habby;package=dev.yjyoon.habby;`
-      + `S.browser_fallback_url=${encodeURIComponent(playStoreUrl)};end`
-    : customSchemeUrl;
+    ? `intent://invite?code=${encodedCode}`
+      + `#Intent;scheme=habby;package=${appPackage};`
+      + `S.browser_fallback_url=${encodeURIComponent(webUrl)};end`
+    : `habby://invite?code=${encodedCode}`;
 
-  fallback.style.display = "inline-block";
-  fallback.href = destination;
-  fallback.textContent = isIOS ? "App Storeでダウンロード" : "Google Playでダウンロード";
+  message.textContent = "アプリをお持ちでない場合は、ブラウザでそのまま確認できます。";
   openApp.href = appUrl;
+  fallback.style.display = "inline-block";
+  fallback.href = webUrl;
+  fallback.textContent = "ブラウザで続ける";
 
-  // Automatically offer the installed app, but never infer installation with a store timer. On
-  // iOS the confirmation alert leaves this page visible while the user decides; only a timed store
-  // redirect caused the previous race. The visible link remains the fallback for WebViews that
-  // reject non-user-initiated external navigation.
+  // Coming back from the web app lands here again. Sending the reader on would trap them.
+  if (performance.getEntriesByType("navigation")[0]?.type === "back_forward") return;
+
+  // Never followed by a timed redirect: on iOS a confirmation can leave this page visible while the
+  // reader decides, and a timer would take it away. The buttons are there for in-app browsers that
+  // refuse to leave without a tap.
   window.setTimeout(() => {
     window.location.href = appUrl;
   }, 50);

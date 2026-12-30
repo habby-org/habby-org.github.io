@@ -6,8 +6,8 @@ The habby website. These things live here:
 |----------|--------------------------------|--------------------------------------------|
 | `/`      | **habby itself**, in a browser | built from `habby-org/app` by the workflow |
 | `/intro` | the landing page               | `intro/` in this repository                |
-| `/invite?code=…` | invitation fallback | verified App/Universal Link, or an OS-aware store redirect |
-| `/share?code=…` | event share fallback | verified App/Universal Link, or an OS-aware store redirect |
+| `/invite?code=…` | team invitation | verified App/Universal Link, or the invitation in the web app |
+| `/share?code=…` | shared event | verified App/Universal Link, or the event in the web app |
 
 The app is the front door. `/` is the Compose Multiplatform build of habby's `wasmJs` target — the
 same app as on Android and iOS, drawn onto a canvas — and it is *not* committed here: the deploy
@@ -61,14 +61,22 @@ Both store controls link directly to the published habby listings in `intro/inde
 ## Invitation links
 
 Invitations use `https://habby-org.github.io/invite/?code=<invite-code>`. Android App Links and iOS
-Universal Links claim this exact endpoint when the app is installed. If an in-app browser consumes
-the verified link and reaches the web page, `invite/index.html` offers an explicit app-only
-`habby://invite?code=<invite-code>` handoff and a separate platform-store link. The app handoff is
-also attempted automatically, but the page deliberately has no timed store redirect: iOS keeps the
-page visible while its open-app alert is shown, so that timer could race the accepted app launch.
+Universal Links claim this exact endpoint, so with the app installed the link normally opens there
+and this page never loads. Everyone else is taken to the same invitation in the web app,
+`/?invite=<invite-code>`:
+
+| Opened in | What `invite/invite.js` does |
+|-----------|------------------------------|
+| a computer, or a browser on an iPhone or iPad | goes straight to the web app |
+| Android | an `intent:` link, which opens the app if it is there and the web app if not |
+| a browser inside another iOS app, such as LINE | tries `habby://invite?code=<invite-code>`, and offers the web app as a button |
+
+The last case needs the button because such a browser may keep the link to itself, and nothing on
+the page can tell whether habby is installed. There is deliberately no timed redirect: iOS keeps the
+page visible while its open-app alert is shown, so a timer could race the accepted app launch.
 
 Event shares use `https://habby-org.github.io/share/?code=<share-code>` and work the same way,
-through `share/index.html` and `habby://share?code=<share-code>`. Both pages must be copied into
+through `share/index.html`, `habby://share?code=<share-code>` and `/?share=<share-code>`. Both pages must be copied into
 `_site` by the deploy workflow; it fails the deploy if a path claimed in
 `apple-app-site-association` has no page, since in-app browsers would otherwise show a 404.
 
